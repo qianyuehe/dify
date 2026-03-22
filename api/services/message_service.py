@@ -1,8 +1,10 @@
-import json
 from collections.abc import Sequence
-from typing import Union
+from typing import Any, Union, cast
 
+from pydantic import TypeAdapter
 from sqlalchemy.orm import sessionmaker
+
+_dict_str_any_adapter: TypeAdapter[dict[str, Any]] = TypeAdapter(dict[str, Any])
 
 from core.app.apps.advanced_chat.app_config_manager import AdvancedChatAppConfigManager
 from core.app.entities.app_invoke_entities import InvokeFrom
@@ -17,7 +19,7 @@ from extensions.ext_database import db
 from libs.infinite_scroll_pagination import InfiniteScrollPagination
 from models import Account
 from models.enums import FeedbackFromSource, FeedbackRating
-from models.model import App, AppMode, AppModelConfig, EndUser, Message, MessageFeedback
+from models.model import App, AppMode, AppModelConfig, AppModelConfigDict, EndUser, Message, MessageFeedback
 from repositories.execution_extra_content_repository import ExecutionExtraContentRepository
 from repositories.sqlalchemy_execution_extra_content_repository import (
     SQLAlchemyExecutionExtraContentRepository,
@@ -286,7 +288,10 @@ class MessageService:
                     .first()
                 )
             else:
-                conversation_override_model_configs = json.loads(conversation.override_model_configs)
+                conversation_override_model_configs = cast(
+                    AppModelConfigDict,
+                    _dict_str_any_adapter.validate_json(conversation.override_model_configs),
+                )
                 app_model_config = AppModelConfig(
                     app_id=app_model.id,
                 )

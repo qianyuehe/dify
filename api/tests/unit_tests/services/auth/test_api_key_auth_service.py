@@ -2,6 +2,7 @@ import json
 from unittest.mock import Mock, patch
 
 import pytest
+from pydantic import ValidationError
 
 from models.source import DataSourceApiKeyAuthBinding
 from services.auth.api_key_auth_service import ApiKeyAuthService
@@ -343,7 +344,7 @@ class TestApiKeyAuthService:
         mock_binding.credentials = "invalid json content"
         mock_session.query.return_value.where.return_value.first.return_value = mock_binding
 
-        with pytest.raises(json.JSONDecodeError):
+        with pytest.raises(ValidationError):
             ApiKeyAuthService.get_auth_credentials(self.tenant_id, self.category, self.provider)
 
     @patch("services.auth.api_key_auth_service.db.session")

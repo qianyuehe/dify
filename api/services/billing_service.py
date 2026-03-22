@@ -332,10 +332,8 @@ class BillingService:
             for tenant_id, cached_value in zip(tenant_ids, cached_values):
                 if cached_value:
                     try:
-                        # Redis returns bytes, decode to string and parse JSON
-                        json_str = cached_value.decode("utf-8") if isinstance(cached_value, bytes) else cached_value
-                        plan_dict = json.loads(json_str)
-                        subscription_plan = subscription_adapter.validate_python(plan_dict)
+                        # Redis returns bytes; validate_json accepts both bytes and str
+                        subscription_plan = subscription_adapter.validate_json(cached_value)
                         tenant_plans[tenant_id] = subscription_plan
                     except Exception:
                         logger.exception(

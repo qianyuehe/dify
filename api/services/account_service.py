@@ -7,8 +7,10 @@ from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from typing import Any, cast
 
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter
 from sqlalchemy import func, select
+
+_invitation_adapter: TypeAdapter[dict[str, str]] = TypeAdapter(dict[str, str])
 from sqlalchemy.orm import Session
 from werkzeug.exceptions import Unauthorized
 
@@ -1590,7 +1592,7 @@ class RegisterService:
             if not data:
                 return None
 
-            invitation: dict = json.loads(data)
+            invitation: dict[str, str] = _invitation_adapter.validate_json(data)
             return invitation
 
     @classmethod
